@@ -1,0 +1,24 @@
+# dependencies
+node_modules/
+
+# secrets — never commit keys
+.env
+.env.*
+!.env.example
+
+# Expo / build output
+.expo/
+dist/
+web-build/
+*.apk
+*.aab
+android/
+ios/
+
+# Vercel
+.vercel/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
