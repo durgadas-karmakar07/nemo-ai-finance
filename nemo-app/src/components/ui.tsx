@@ -71,12 +71,26 @@ export function Card({ children, style, onPress }: { children: ReactNode; style?
 }
 
 /** Pressable with a springy scale + haptic tick. */
+// Layout keys must sit on the outer Pressable: a `flex` on the inner view would
+// collapse it to zero size inside an auto-sized Pressable (invisible buttons).
+const OUTER_KEYS = ['flex', 'flexGrow', 'flexShrink', 'flexBasis', 'alignSelf', 'width', 'minWidth', 'maxWidth', 'margin', 'marginTop', 'marginBottom', 'marginLeft', 'marginRight', 'marginHorizontal', 'marginVertical', 'position', 'top', 'bottom', 'left', 'right', 'zIndex'] as const;
+
 export function Press({ children, style, onPress, haptic = true, disabled, ...p }: PressableProps & { style?: StyleProp<ViewStyle>; haptic?: boolean; children: ReactNode }) {
   const sc = useSharedValue(1);
   const a = useAnimatedStyle(() => ({ transform: [{ scale: sc.value }] }));
+  const flat: Record<string, any> = { ...(StyleSheet.flatten(style) ?? {}) };
+  const outer: Record<string, any> = {};
+  for (const k of OUTER_KEYS) {
+    if (flat[k] !== undefined) {
+      outer[k] = flat[k];
+      delete flat[k];
+    }
+  }
+  const inner: ViewStyle = { ...flat, ...(outer.flex != null || outer.flexGrow != null ? { flexGrow: 1 } : null) };
   return (
     <Pressable
       {...p}
+      style={outer}
       disabled={disabled}
       onPressIn={() => (sc.value = withSpring(0.96, { damping: 15, stiffness: 400 }))}
       onPressOut={() => (sc.value = withSpring(1, { damping: 12, stiffness: 300 }))}
@@ -85,7 +99,7 @@ export function Press({ children, style, onPress, haptic = true, disabled, ...p 
         onPress?.(e);
       }}
     >
-      <Animated.View style={[style, a, disabled ? { opacity: 0.5 } : null]}>{children}</Animated.View>
+      <Animated.View style={[inner, a, disabled ? { opacity: 0.5 } : null]}>{children}</Animated.View>
     </Pressable>
   );
 }
