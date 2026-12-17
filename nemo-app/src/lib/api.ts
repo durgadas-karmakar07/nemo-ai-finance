@@ -17,7 +17,7 @@ async function token() {
 
 const OFFLINE = "Nemo can't reach the server right now. Check your internet and try again.";
 
-export async function post<T>(path: string, body: unknown, timeoutMs = 60000): Promise<T> {
+export async function post<T>(path: string, body: unknown, timeoutMs = 95000): Promise<T> {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {

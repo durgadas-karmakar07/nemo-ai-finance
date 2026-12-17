@@ -26,7 +26,12 @@ export async function generate({ system, contents, schema, temperature = 0.4, ti
   if (!key) throw new AIError('AI is not configured on the server (missing GEMINI_API_KEY).', 500, 'no_key');
   let lastErr;
   const started = Date.now();
-  for (const model of models(prefer)) {
+  // each model gets a second try after a short pause: Gemini 503s ("high demand") are usually momentary
+  const attempts = models(prefer).flatMap((m) => [m, m]);
+  let busy = false;
+  for (const model of attempts) {
+    if (busy) await new Promise((r) => setTimeout(r, 1200));
+    busy = false;
     const left = timeoutMs - (Date.now() - started);
     if (left < 4000) break;
     const ctrl = new AbortController();
@@ -55,7 +60,8 @@ export async function generate({ system, contents, schema, temperature = 0.4, ti
         json = await res.json().catch(() => ({}));
       }
       if (!res.ok) {
-        const msg = json?.error?.message || `HTTP ${res.status}`;
+        busy = res.status === 503 || res.status === 429;
+        const msg = res.status === 503 ? 'Nemo is a little busy right now. Please try again in a few seconds.' : json?.error?.message || `HTTP ${res.status}`;
         lastErr = new AIError(msg, res.status === 429 ? 429 : 502, res.status === 429 ? 'rate_limited' : 'ai_error');
         // try the next model on missing model / overload / quota
         if ([404, 429, 500, 503].includes(res.status)) continue;

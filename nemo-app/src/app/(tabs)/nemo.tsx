@@ -343,7 +343,7 @@ function Typing() {
   return (
     <Animated.View entering={FadeInDown} style={{ flexDirection: 'row', alignItems: 'flex-end', marginBottom: 12 }}>
       <Nemo size={34} mood="thinking" interactive={false} />
-      <View style={[styles.botBubble, { flexDirection: 'row', paddingVertical: 16, flex: 0 }]}>
+      <View style={[styles.botBubble, { flexDirection: 'row', paddingVertical: 16, paddingHorizontal: 16, flex: 0, flexGrow: 0, flexShrink: 0, alignSelf: 'flex-start' }]}>
         <Dot d={0} />
         <Dot d={140} />
         <Dot d={280} />

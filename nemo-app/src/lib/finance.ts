@@ -180,7 +180,7 @@ function buildInsights(s: Summary, goals: Goal[], p: Profile | null): Insight[] 
 
 /** Everything Nemo is allowed to know — the AI must answer only from this. */
 export function aiSnapshot(s: Summary, p: Profile | null, incomes: Income[], txs: Tx[], goals: Goal[]) {
-  const recent = [...txs].sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 60);
+  const recent = [...txs].sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 30);
   return {
     today: isoDate(),
     currency: s.currency,

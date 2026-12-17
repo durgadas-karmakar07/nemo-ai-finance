@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Tabs } from 'expo-router';
+import { router, Tabs } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Nemo from '@/components/Nemo';
@@ -14,7 +14,7 @@ const ICONS: Record<string, [keyof typeof Ionicons.glyphMap, keyof typeof Ionico
   me: ['person-circle', 'person-circle-outline', 'Me'],
 };
 
-function TabBar({ state, navigation }: any) {
+function TabBar({ state }: any) {
   const insets = useSafeAreaInsets();
   const { summary } = useApp();
   return (
@@ -23,7 +23,8 @@ function TabBar({ state, navigation }: any) {
         const on = state.index === i;
         const go = () => {
           tap();
-          if (!on) navigation.navigate(r.name);
+          // expo-router navigation works the same on Android, iOS and web
+          if (!on) router.navigate(`/${r.name}` as any);
         };
         if (r.name === 'nemo')
           return (

@@ -12,6 +12,33 @@ React Native · Expo · Node.js · Supabase (Postgres) · Gemini
 
 ---
 
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/01-welcome.jpg" width="200" /><br/><sub>Welcome — Nemo waves hello</sub></td>
+    <td align="center"><img src="docs/screenshots/02-dashboard.jpg" width="200" /><br/><sub>Dashboard — safe to spend today, Actual vs Estimate</sub></td>
+    <td align="center"><img src="docs/screenshots/03-budgets-goals.jpg" width="200" /><br/><sub>Budgets and savings goals</sub></td>
+    <td align="center"><img src="docs/screenshots/04-nemo-chat.jpg" width="200" /><br/><sub>Nemo chat — grounded answer and data card</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/05-plan.jpg" width="200" /><br/><sub>Plan — budget pace and projection</sub></td>
+    <td align="center"><img src="docs/screenshots/06-money.jpg" width="200" /><br/><sub>Money — transactions by day</sub></td>
+    <td align="center"><img src="docs/screenshots/07-statement.jpg" width="200" /><br/><sub>Bank statement upload</sub></td>
+    <td align="center"><img src="docs/screenshots/00-icon.png" width="200" /><br/><sub>App icon</sub></td>
+  </tr>
+</table>
+
+<sub>Captured from the app running at phone size (390×844). Nemo's animations — blinking, bouncing, mood changes — are best seen in the APK or the demo video.</sub>
+
+## Live links
+
+| What | Link |
+|---|---|
+| API server (Node.js on Vercel) | https://nemo-server.vercel.app/api/health |
+| Android build (EAS) | https://expo.dev/accounts/durgadask96/projects/nemo-ai |
+| Try it without signing up | Open the app and tap **“Just exploring? Try the live demo”** |
+
 ## Why Nemo
 
 Most people get paid every month and still can't answer three simple questions: *Where did my money go? How much can I safely spend? How much should I save?*
@@ -141,7 +168,7 @@ npx vercel env add GEMINI_API_KEY production
 | Device APIs | expo-audio (voice), expo-speech (Nemo speaks), expo-notifications, expo-document-picker, expo-file-system, expo-haptics |
 | Backend | Node.js, Express 5, deployed on Vercel |
 | Data and auth | Supabase Auth + Postgres with row-level security |
-| AI | Google Gemini (structured JSON output, PDF and audio understanding) |
+| AI | Google Gemini 3.5 Flash / Flash-Lite (structured JSON output, PDF and audio understanding, automatic retry and model fallback) |
 
 ## Roadmap
 

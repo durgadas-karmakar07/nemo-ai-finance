@@ -214,7 +214,7 @@ app.post('/api/chat', express.json({ limit: '1mb' }), requireUser, limit(30, 5 *
       .slice(-16)
       .map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content.slice(0, 2000) }] }));
     if (!convo.length || convo[convo.length - 1].role !== 'user') return res.status(400).json({ error: 'Ask Nemo something first.', code: 'empty' });
-    const { data } = await generate({ system: NEMO_SYSTEM(snapshot, memory), contents: convo, schema: CHAT_SCHEMA, temperature: 0.5 });
+    const { data } = await generate({ system: NEMO_SYSTEM(snapshot, memory), contents: convo, schema: CHAT_SCHEMA, temperature: 0.5, timeoutMs: 85000, prefer: ['gemini-3.5-flash-lite'] });
     const card = data.card && data.card.type !== 'none' && Array.isArray(data.card.items) && data.card.items.length ? data.card : null;
     res.json({
       reply: String(data.reply || '').trim() || "Hmm, I couldn't put that together. Could you rephrase?",
@@ -270,7 +270,8 @@ app.post('/api/voice', requireUser, limit(40, 5 * 60 * 1000), express.raw({ type
       contents: [{ role: 'user', parts: [{ inline_data: { mime_type: mime === 'audio/m4a' ? 'audio/mp4' : mime, data: buf.toString('base64') } }] }],
       schema,
       temperature: 0.1,
-      timeoutMs: 40000,
+      timeoutMs: 60000,
+      prefer: ['gemini-3.5-flash-lite'],
     });
     res.json({ transcript: String(data.transcript || '').trim(), data: data.data || {} });
   } catch (e) {

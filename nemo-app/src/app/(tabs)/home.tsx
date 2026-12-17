@@ -293,7 +293,7 @@ function HomeSkeleton() {
 const styles = StyleSheet.create({
   avatar: { width: 46, height: 46, borderRadius: 23, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' },
   hero: { marginTop: 16, borderRadius: R.xl, padding: 20, flexDirection: 'row', overflow: 'hidden', ...shadow },
-  heroNum: { fontFamily: F.x, fontSize: 40, letterSpacing: -1.5, color: C.white, marginTop: 4 },
+  heroNum: { fontFamily: F.x, fontSize: 40, lineHeight: 50, letterSpacing: -1.5, color: C.white, marginTop: 4 },
   heroNemo: { position: 'absolute', right: -6, top: 4 },
   estPill: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
   pace: { position: 'absolute', top: -3, width: 2, height: 13, borderRadius: 1, backgroundColor: '#FFFFFFAA' },
