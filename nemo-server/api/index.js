@@ -56,7 +56,7 @@ const fail = (res, e) => {
 };
 
 app.get(['/', '/api', '/api/health'], (_req, res) =>
-  res.json({ ok: true, name: 'nemo-server', model: process.env.GEMINI_MODEL || 'gemini-2.5-flash', aiConfigured: Boolean(process.env.GEMINI_API_KEY) }),
+  res.json({ ok: true, name: 'nemo-server', model: process.env.GEMINI_MODEL || 'gemini-3.5-flash', aiConfigured: Boolean(process.env.GEMINI_API_KEY) }),
 );
 
 // ---------- sample statement for demos ----------
@@ -116,6 +116,8 @@ app.post('/api/statement', requireUser, limit(8, 10 * 60 * 1000), express.raw({ 
       contents: [{ role: 'user', parts: [{ inline_data: { mime_type: 'application/pdf', data: buf.toString('base64') } }, { text: 'Extract all transactions from this statement.' }] }],
       schema: STATEMENT_SCHEMA,
       temperature: 0.1,
+      timeoutMs: 110000,
+      prefer: ['gemini-3.5-flash-lite'],
     });
 
     if (!data.isStatement) return res.status(422).json({ error: data.reason || "This doesn't look like a bank statement.", code: 'not_statement' });

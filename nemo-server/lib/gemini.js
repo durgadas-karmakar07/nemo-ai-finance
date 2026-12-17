@@ -1,8 +1,8 @@
 // Thin Gemini REST client with JSON-schema output and model fallback.
 const BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 
-const models = () =>
-  [process.env.GEMINI_MODEL, process.env.GEMINI_FALLBACK_MODEL, 'gemini-2.5-flash', 'gemini-2.5-flash-lite'].filter(
+const models = (prefer = []) =>
+  [...prefer, process.env.GEMINI_MODEL, process.env.GEMINI_FALLBACK_MODEL, 'gemini-3.5-flash', 'gemini-3.5-flash-lite'].filter(
     (m, i, a) => m && a.indexOf(m) === i,
   );
 
@@ -21,28 +21,39 @@ export class AIError extends Error {
  * @param {object} [o.schema]
  * @param {number} [o.temperature]
  */
-export async function generate({ system, contents, schema, temperature = 0.4, timeoutMs = 55000 }) {
+export async function generate({ system, contents, schema, temperature = 0.4, timeoutMs = 55000, prefer = [] }) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new AIError('AI is not configured on the server (missing GEMINI_API_KEY).', 500, 'no_key');
   let lastErr;
-  for (const model of models()) {
+  const started = Date.now();
+  for (const model of models(prefer)) {
+    const left = timeoutMs - (Date.now() - started);
+    if (left < 4000) break;
     const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), timeoutMs);
+    const t = setTimeout(() => ctrl.abort(), left);
     try {
-      const res = await fetch(`${BASE}/${model}:generateContent`, {
-        method: 'POST',
-        signal: ctrl.signal,
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: system }] },
-          contents,
-          generationConfig: {
-            temperature,
-            ...(schema ? { responseMimeType: 'application/json', responseSchema: schema } : {}),
-          },
-        }),
-      });
-      const json = await res.json().catch(() => ({}));
+      const call = (thinking) =>
+        fetch(`${BASE}/${model}:generateContent`, {
+          method: 'POST',
+          signal: ctrl.signal,
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: system }] },
+            contents,
+            generationConfig: {
+              temperature,
+              // keep latency low: these tasks need speed, not long reasoning
+              ...(thinking ? { thinkingConfig: { thinkingLevel: 'low' } } : {}),
+              ...(schema ? { responseMimeType: 'application/json', responseSchema: schema } : {}),
+            },
+          }),
+        });
+      let res = await call(true);
+      let json = await res.json().catch(() => ({}));
+      if (res.status === 400 && /thinking/i.test(json?.error?.message || '')) {
+        res = await call(false);
+        json = await res.json().catch(() => ({}));
+      }
       if (!res.ok) {
         const msg = json?.error?.message || `HTTP ${res.status}`;
         lastErr = new AIError(msg, res.status === 429 ? 429 : 502, res.status === 429 ? 'rate_limited' : 'ai_error');
