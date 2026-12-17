@@ -36,7 +36,8 @@ React Native · Expo · Node.js · Supabase (Postgres) · Gemini
 | What | Link |
 |---|---|
 | API server (Node.js on Vercel) | https://nemo-server.vercel.app/api/health |
-| Android build (EAS) | https://expo.dev/accounts/durgadask96/projects/nemo-ai |
+| Android APK (download) | https://expo.dev/artifacts/eas/u43netBEbrz-2TwLYfrbGgvUf35WvkCPcoOtE_UP4UU.apk |
+| EAS project | https://expo.dev/accounts/durgadask96/projects/nemo-ai |
 | Try it without signing up | Open the app and tap **“Just exploring? Try the live demo”** |
 
 ## Why Nemo
